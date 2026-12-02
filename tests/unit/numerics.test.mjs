@@ -60,6 +60,27 @@ test("G3.4 softmax of a uniform row is uniform", () => {
   got.forEach((v) => assert.ok(close(v, 0.25), `got ${v}, expected 0.25`));
 });
 
+test("triangular softmax normalizes only unmasked elements in tall matrices", () => {
+  const rows = [[-1000, 1000], [-1001, -1000], [-1000, -1001], [-1002, -1000]];
+  const got = Array2D.fromInit(
+    rows.length,
+    rows[0].length,
+    (i, j) => rows[i][j],
+    "softmax(tril(x/8))",
+  );
+  const expected = [
+    [1, 0],
+    [0.2689414213699951, 0.7310585786300049],
+    [0.7310585786300049, 0.2689414213699951],
+    [0.11920292202211755, 0.8807970779778823],
+  ];
+  expected.forEach((row, i) =>
+    row.forEach((value, j) =>
+      assert.ok(close(got.get(i, j), value), `element ${i},${j}: ${got.get(i, j)} vs ${value}`),
+    ),
+  );
+});
+
 test("G3.5 Array2D.map returns a mapped array of the same shape", () => {
   // The defect: map() allocates new Float32Array(n) with n undefined.
   const a = Array2D.fromInit(3, 4, (i, j) => i * 4 + j);
