@@ -285,7 +285,7 @@ export const EPILOGS = [
 function softmax_(h, w, data, tril = false) {
 
   const row_max = (ptr, w) => {
-    let x = 0
+    let x = -Infinity
     for (let j = 0; j < w; j++, ptr++) {
       x = Math.max(x, data[ptr])
     }
@@ -305,8 +305,9 @@ function softmax_(h, w, data, tril = false) {
   }
 
   for (let i = 0, ptr = 0; i < h; i++) {
-    const rmax = row_max(ptr, tril ? i + 1 : w)
-    const denom = calc_denom(ptr, tril ? i + 1 : w, rmax)
+    const rowWidth = tril ? Math.min(i + 1, w) : w
+    const rmax = row_max(ptr, rowWidth)
+    const denom = calc_denom(ptr, rowWidth, rmax)
     for (let j = 0; j < w; j++, ptr++) {
       const x = tril && j > i ? 0 : Math.exp(data[ptr] - rmax) / denom
       if (isNaN(x)) {
@@ -435,6 +436,7 @@ export class Array2D {
   }
 
   map(f) {
+    const n = this.h * this.w
     const data = new Float32Array(n)
     for (let ptr = 0; ptr < n; ptr++) {
       data[ptr] = f(this.data[ptr])
